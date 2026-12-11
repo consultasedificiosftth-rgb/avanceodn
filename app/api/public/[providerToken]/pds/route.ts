@@ -6,7 +6,12 @@ import { pctOdn } from "@/lib/types";
 // Mismo motivo que en pds/[pdId]/naps/route.ts: sin esto, Next puede cachear
 // esta respuesta (createAdminClient() no usa cookies()/headers()) y mostrar
 // el % construido desactualizado al proveedor.
+// revalidate/fetchCache: igual que en pds/[pdId]/naps/route.ts, dynamic solo
+// no alcanza para que el fetch interno de supabase-js saltee el Data Cache
+// de Next; sin esto la lista mostraba 0/42 mientras el detalle mostraba 11/42.
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export async function GET(
   _request: NextRequest,
@@ -60,8 +65,11 @@ export async function GET(
     };
   });
 
-  return NextResponse.json({
-    provider: { id: provider.id, name: provider.name },
-    pds: pdsWithStats,
-  });
+  return NextResponse.json(
+    {
+      provider: { id: provider.id, name: provider.name },
+      pds: pdsWithStats,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

@@ -23,7 +23,7 @@ export function ProviderPdList({ providerToken }: { providerToken: string }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const res = await fetch(`/api/public/${providerToken}/pds`);
+      const res = await fetch(`/api/public/${providerToken}/pds`, { cache: "no-store" });
       const data = await res.json();
       if (cancelled) return;
       if (!res.ok) {
